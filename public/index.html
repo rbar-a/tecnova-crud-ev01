@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechNova Colombia — Gestión de Productos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1a1a;
+      border-bottom: 2px solid #00c853;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      color: #00c853;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .badge {
+      background: #00c853;
+      color: #000;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      color: #00c853;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0f0f0f;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #e0e0e0;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #00c853;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover { opacity: 0.85; }
+
+    .btn-crear  { background: #00c853; color: #000; }
+    .btn-limpiar { background: #333; color: #fff; }
+
+    #estadoMensaje {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .msg-ok    { background: #0a3d1f; color: #00e676; border: 1px solid #00c853; }
+    .msg-error { background: #3d0a0a; color: #ff5252; border: 1px solid #c62828; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      background: #0f0f0f;
+      color: #00c853;
+      padding: 12px 14px;
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #222;
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover { background: #222; }
+
+    td {
+      padding: 12px 14px;
+      vertical-align: middle;
+    }
+
+    .precio-tag {
+      color: #00c853;
+      font-weight: 700;
+    }
+
+    .stock-tag {
+      background: #1e3a2a;
+      color: #69f0ae;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+    }
+
+    .acciones { display: flex; gap: 6px; }
+
+    .btn-editar  { background: #1565c0; color: #fff; flex: none; padding: 6px 12px; font-size: 0.8rem; }
+    .btn-eliminar { background: #b71c1c; color: #fff; flex: none; padding: 6px 12px; font-size: 0.8rem; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .contador {
+      font-size: 0.8rem;
+      color: #666;
+    }
+
+    .btn-refrescar {
+      background: #222;
+      color: #00c853;
+      border: 1px solid #00c853;
+      padding: 6px 16px;
+      flex: none;
+      font-size: 0.8rem;
+    }
+
+    #idProductoEditar { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ TechNova Colombia</h1>
+  <span class="badge">CRUD Productos</span>
+</header>
+
+<main>
+  <!-- FORMULARIO -->
+  <div class="card">
+    <h2 id="tituloFormulario">➕ Nuevo Producto</h2>
+
+    <input type="hidden" id="idProductoEditar" />
+
+    <div class="form-group">
+      <label>Nombre *</label>
+      <input type="text" id="inputNombre" placeholder="Ej: Laptop Dell XPS 15" />
+    </div>
+
+    <div class="form-group">
+      <label>Descripción</label>
+      <input type="text" id="inputDescripcion" placeholder="Especificaciones del producto" />
+    </div>
+
+    <div class="form-group">
+      <label>Precio (COP) *</label>
+      <input type="number" id="inputPrecio" placeholder="0" min="0" step="1000" />
+    </div>
+
+    <div class="form-group">
+      <label>Stock *</label>
+      <input type="number" id="inputStock" placeholder="0" min="0" />
+    </div>
+
+    <div class="form-group">
+      <label>Categoría</label>
+      <select id="inputCategoria">
+        <option value="1">Computadores</option>
+        <option value="2">Periféricos</option>
+        <option value="3">Accesorios</option>
+      </select>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-crear" onclick="guardarProducto()">💾 Guardar</button>
+      <button class="btn-limpiar" onclick="limpiarFormulario()">✖ Limpiar</button>
+    </div>
+
+    <div id="estadoMensaje"></div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card">
+    <div class="toolbar">
+      <h2 style="margin:0">📦 Productos</h2>
+      <div style="display:flex; gap:10px; align-items:center">
+        <span class="contador" id="contadorProductos">Cargando...</span>
+        <button class="btn-refrescar" onclick="cargarProductos()">↻ Refrescar</button>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaProductos">
+          <tr><td colspan="6" style="text-align:center;color:#555;padding:24px">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Utilidades ───────────────────────────────
+  const mostrarMensaje = (texto, tipo) => {
+    const el = document.getElementById('estadoMensaje');
+    el.textContent = texto;
+    el.className   = tipo === 'ok' ? 'msg-ok' : 'msg-error';
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3500);
+  };
+
+  const formatearPrecio = (valor) =>
+    new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(valor);
+
+  // ── READ — Cargar todos los productos ────────
+  const cargarProductos = async () => {
+    try {
+      const res  = await fetch('/api/productos');
+      const data = await res.json();
+      const tbody = document.getElementById('tablaProductos');
+
+      if (!data.ok || data.datos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#555;padding:24px">Sin productos registrados</td></tr>';
+        document.getElementById('contadorProductos').textContent = '0 productos';
+        return;
+      }
+
+      document.getElementById('contadorProductos').textContent = `${data.datos.length} productos`;
+
+      tbody.innerHTML = data.datos.map(p => `
+        <tr>
+          <td style="color:#555">#${p.id_producto}</td>
+          <td>${p.nombre}</td>
+          <td style="color:#888">${p.categoria || '—'}</td>
+          <td class="precio-tag">${formatearPrecio(p.precio)}</td>
+          <td><span class="stock-tag">${p.stock}</span></td>
+          <td class="acciones">
+            <button class="btn-editar" onclick="cargarParaEditar(${p.id_producto})">✏ Editar</button>
+            <button class="btn-eliminar" onclick="eliminarProducto(${p.id_producto})">🗑 Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      console.error('Error al cargar productos:', err);
+    }
+  };
+
+  // ── CREATE / UPDATE ──────────────────────────
+  const guardarProducto = async () => {
+    const idEditar = document.getElementById('idProductoEditar').value;
+    const payload  = {
+      nombre:      document.getElementById('inputNombre').value.trim(),
+      descripcion: document.getElementById('inputDescripcion').value.trim(),
+      precio:      parseFloat(document.getElementById('inputPrecio').value),
+      stock:       parseInt(document.getElementById('inputStock').value),
+      idCategoria: parseInt(document.getElementById('inputCategoria').value)
+    };
+
+    if (!payload.nombre || isNaN(payload.precio) || isNaN(payload.stock)) {
+      mostrarMensaje('❌ Completa los campos obligatorios', 'error');
+      return;
+    }
+
+    try {
+      const url    = idEditar ? `/api/productos/${idEditar}` : '/api/productos';
+      const metodo = idEditar ? 'PUT' : 'POST';
+
+      const res  = await fetch(url, {
+        method:  metodo,
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        mostrarMensaje(`✅ ${data.mensaje}`, 'ok');
+        limpiarFormulario();
+        cargarProductos();
+      } else {
+        mostrarMensaje(`❌ ${data.mensaje}`, 'error');
+      }
+    } catch (err) {
+      mostrarMensaje('❌ Error de conexión con el servidor', 'error');
+    }
+  };
+
+  // ── Cargar datos en formulario para editar ───
+  const cargarParaEditar = async (idProducto) => {
+    try {
+      const res  = await fetch(`/api/productos/${idProducto}`);
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const p = data.datos;
+      document.getElementById('idProductoEditar').value  = p.id_producto;
+      document.getElementById('inputNombre').value       = p.nombre;
+      document.getElementById('inputDescripcion').value  = p.descripcion || '';
+      document.getElementById('inputPrecio').value       = p.precio;
+      document.getElementById('inputStock').value        = p.stock;
+      document.getElementById('inputCategoria').value    = p.id_categoria || 1;
+      document.getElementById('tituloFormulario').textContent = `✏ Editando #${p.id_producto}`;
+    } catch (err) {
+      console.error('Error al cargar producto:', err);
+    }
+  };
+
+  // ── DELETE ───────────────────────────────────
+  const eliminarProducto = async (idProducto) => {
+    if (!confirm(`¿Eliminar producto #${idProducto}? Esta acción no se puede deshacer.`)) return;
+
+    try {
+      const res  = await fetch(`/api/productos/${idProducto}`, { method: 'DELETE' });
+      const data = await res.json();
+
+      if (data.ok) {
+        mostrarMensaje('✅ Producto eliminado', 'ok');
+        cargarProductos();
+      } else {
+        mostrarMensaje(`❌ ${data.mensaje}`, 'error');
+      }
+    } catch (err) {
+      mostrarMensaje('❌ Error de conexión', 'error');
+    }
+  };
+
+  // ── Limpiar formulario ───────────────────────
+  const limpiarFormulario = () => {
+    ['idProductoEditar','inputNombre','inputDescripcion','inputPrecio','inputStock'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('inputCategoria').value = '1';
+    document.getElementById('tituloFormulario').textContent = '➕ Nuevo Producto';
+  };
+
+  // ── Inicializar ──────────────────────────────
+  cargarProductos();
+</script>
+</body>
+</html>
